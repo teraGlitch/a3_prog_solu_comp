@@ -47,6 +47,6 @@ public class Equipe {
 
     @Override
     public String toString() {
-        return nome + "[" + membros.size() + " membros]";
+        return nome + " [" + membros.size() + " membro(s)]";
     }
 }

@@ -5,12 +5,12 @@
 Este projeto foi desenvolvido para a Avaliação A3 da UC de Programação de Soluções Computacionais. O objetivo é demonstrar os conceitos fundamentais de Programação Orientada a Objetos (POO) em Java, incluindo:
 - Classes, objetos, encapsulamento, herança e polimorfismo
 - Uso de coleções (ArrayList)
-- Entrada e saída de dados via console
+- Entrada e saída de dados via javax.swing
 - Tratamento de erros com try/catch
 
 O sistema permite:
 - Cadastro e listagem de usuários (Administrador, Gerente, Colaborador)
-- Cadastro e listagem de projetos, com responsável
+- Cadastro, listagem e edição de projetos, com responsável e equipe associada
 - Cadastro e listagem de equipes, com membros
 
 ## Como Executar
@@ -32,7 +32,7 @@ Alternativamente, você pode compilar e executar via linha de comando:
    java Main
    ```
 
-4. Siga as instruções do menu para cadastrar e listar usuários, projetos e equipes.
+4. Comece cadastrando um Administrador para operar o sistema. Então, siga as instruções do menu para cadastrar e listar usuários, projetos e equipes.
 
 ---
 

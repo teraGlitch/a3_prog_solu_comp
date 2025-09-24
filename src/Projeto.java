@@ -84,4 +84,9 @@ public class Projeto {
         System.out.println("Responsável: " + responsavel.getNomeCompleto());
         System.out.println("Equipe: " + (equipe != null ? equipe.getNome() : "Nenhuma"));
     }
+
+    @Override
+    public String toString() {
+        return nome + " [" + responsavel + "," + status + "]";
+    }
 }

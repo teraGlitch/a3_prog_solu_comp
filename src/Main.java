@@ -12,6 +12,11 @@ public class Main {
     private static ArrayList<Equipe> equipes = new ArrayList<>();
 
     public static void main(String[] args) {
+        // Garante que só é possível operar após cadastrar ao menos 1 administrador
+        while (usuarios.stream().noneMatch(u -> "Administrador".equals(u.getPerfil()))) {
+            JOptionPane.showMessageDialog(null, "Cadastre pelo menos um usuário com perfil Administrador para iniciar o sistema.", "Atenção", JOptionPane.WARNING_MESSAGE);
+            cadastrarUsuarioSwing();
+        }
         SwingUtilities.invokeLater(() -> criarJanelaPrincipal());
     }
 
@@ -29,6 +34,7 @@ public class Main {
         JButton btnEquipe = new JButton("Cadastrar Equipe");
         JButton btnListarEquipe = new JButton("Listar Equipes");
         JButton btnSair = new JButton("Sair");
+        JButton btnEditarProjeto = new JButton("Editar Projeto");
 
         btnUsuario.addActionListener(e -> cadastrarUsuarioSwing());
         btnListarUsuario.addActionListener(e -> listarUsuariosSwing());
@@ -37,13 +43,15 @@ public class Main {
         btnEquipe.addActionListener(e -> cadastrarEquipeSwing());
         btnListarEquipe.addActionListener(e -> listarEquipesSwing());
         btnSair.addActionListener(e -> frame.dispose());
+        btnEditarProjeto.addActionListener(e -> editarProjetoSwing());
 
         frame.add(btnUsuario);
         frame.add(btnListarUsuario);
-        frame.add(btnProjeto);
-        frame.add(btnListarProjeto);
         frame.add(btnEquipe);
         frame.add(btnListarEquipe);
+        frame.add(btnProjeto);
+        frame.add(btnListarProjeto);
+        frame.add(btnEditarProjeto);
         frame.add(btnSair);
 
         frame.setVisible(true);
@@ -99,7 +107,13 @@ public class Main {
                     default:
                         throw new Exception("Perfil inválido.");
                 }
+
                 usuarios.add(u);
+                if (usuarios.stream().noneMatch(x -> "Administrador".equals(x.getPerfil()))) {
+                    JOptionPane.showMessageDialog(null, "Atenção: Cadastre pelo menos um usuário com perfil Administrador para iniciar o sistema.", "Atenção", JOptionPane.WARNING_MESSAGE);
+                    throw new Exception("Sem administradores para cadastro");
+                }
+
                 JOptionPane.showMessageDialog(null, "Usuário cadastrado com sucesso!");
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(null, "Erro ao cadastrar usuário: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
@@ -165,13 +179,20 @@ public class Main {
         equipeBox.insertItemAt(null, 0); // Permite seleção de nenhuma equipe
         equipeBox.setSelectedIndex(0);
 
-        panel.add(new JLabel("Nome do projeto:")); panel.add(nomeField);
-        panel.add(new JLabel("Descrição:")); panel.add(descricaoField);
-        panel.add(new JLabel("Data de início (formato local):")); panel.add(dataInicioField);
-        panel.add(new JLabel("Data de término prevista (formato local):")); panel.add(dataFimField);
-        panel.add(new JLabel("Status:")); panel.add(statusBox);
-        panel.add(new JLabel("Responsável:")); panel.add(responsavelBox);
-        panel.add(new JLabel("Equipe (opcional):")); panel.add(equipeBox);
+        panel.add(new JLabel("Nome do projeto:"));
+        panel.add(nomeField);
+        panel.add(new JLabel("Descrição:"));
+        panel.add(descricaoField);
+        panel.add(new JLabel("Data de início (formato local):"));
+        panel.add(dataInicioField);
+        panel.add(new JLabel("Data de término prevista (formato local):"));
+        panel.add(dataFimField);
+        panel.add(new JLabel("Status:"));
+        panel.add(statusBox);
+        panel.add(new JLabel("Responsável:"));
+        panel.add(responsavelBox);
+        panel.add(new JLabel("Equipe (opcional):"));
+        panel.add(equipeBox);
 
         int result = JOptionPane.showConfirmDialog(null, panel, "Cadastro de Projeto", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (result == JOptionPane.OK_OPTION) {
@@ -202,10 +223,7 @@ public class Main {
             sb.append("Nenhum projeto cadastrado.\n");
         } else {
             for (Projeto p : projetos) {
-                sb.append(p.getNome()).append(" - ").append(p.getStatus())
-                  .append(" (Início: ").append(p.getDataInicio().format(formatter))
-                  .append(", Fim: ").append(p.getDataTerminoPrevista().format(formatter))
-                  .append(", Resp: ").append(p.getResponsavel().getNomeCompleto());
+                sb.append(p.getNome()).append(" - ").append(p.getStatus()).append(" (Início: ").append(p.getDataInicio().format(formatter)).append(", Fim: ").append(p.getDataTerminoPrevista().format(formatter)).append(", Resp: ").append(p.getResponsavel().getNomeCompleto());
                 if (p.getEquipe() != null) {
                     sb.append(", Equipe: ").append(p.getEquipe().getNome());
                 } else {
@@ -226,10 +244,21 @@ public class Main {
             JOptionPane.showMessageDialog(null, "Cadastre pelo menos um usuário antes de criar uma equipe.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
+        // Filtra apenas usuários que não são administradores
+        ArrayList<Usuario> membrosPossiveis = new ArrayList<>();
+        for (Usuario u : usuarios) {
+            if (!"Administrador".equals(u.getPerfil())) {
+                membrosPossiveis.add(u);
+            }
+        }
+        if (membrosPossiveis.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Cadastre pelo menos um gerente ou colaborador para criar uma equipe.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         JPanel panel = new JPanel(new GridLayout(0, 2, 5, 5));
         JTextField nomeField = new JTextField();
         JTextField descricaoField = new JTextField();
-        JList<Usuario> membrosList = new JList<>(usuarios.toArray(new Usuario[0]));
+        JList<Usuario> membrosList = new JList<>(membrosPossiveis.toArray(new Usuario[0]));
         membrosList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         JScrollPane membrosScroll = new JScrollPane(membrosList);
         membrosScroll.setPreferredSize(new Dimension(150, 80));
@@ -277,5 +306,87 @@ public class Main {
         JScrollPane scroll = new JScrollPane(area);
         scroll.setPreferredSize(new Dimension(350, 200));
         JOptionPane.showMessageDialog(null, scroll, "Lista de Equipes", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private static void editarProjetoSwing() {
+        if (projetos.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Nenhum projeto cadastrado para editar.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Projeto[] projetosArr = projetos.toArray(new Projeto[0]);
+        Projeto projetoSelecionado = (Projeto) JOptionPane.showInputDialog(null, "Selecione o projeto para editar:", "Editar Projeto", JOptionPane.PLAIN_MESSAGE, null, projetosArr, projetosArr[0]);
+        if (projetoSelecionado == null) return;
+
+        // Filtra gerentes
+        ArrayList<Usuario> gerentes = new ArrayList<>();
+        for (Usuario u : usuarios) {
+            if ("Gerente".equals(u.getPerfil())) {
+                gerentes.add(u);
+            }
+        }
+        // Filtra equipes disponíveis (não alocadas ou a já alocada neste projeto)
+        ArrayList<Equipe> equipesDisponiveis = new ArrayList<>();
+        for (Equipe eq : equipes) {
+            boolean alocada = false;
+            for (Projeto p : projetos) {
+                if (p != projetoSelecionado && p.getEquipe() != null && p.getEquipe().equals(eq)) {
+                    alocada = true;
+                    break;
+                }
+            }
+            if (!alocada || (projetoSelecionado.getEquipe() != null && projetoSelecionado.getEquipe().equals(eq))) {
+                equipesDisponiveis.add(eq);
+            }
+        }
+        JPanel panel = new JPanel(new GridLayout(0, 2, 5, 5));
+        JTextField nomeField = new JTextField(projetoSelecionado.getNome());
+        nomeField.setEditable(false);
+        JTextField descricaoField = new JTextField(projetoSelecionado.getDescricao());
+        descricaoField.setEditable(false);
+        JTextField dataInicioField = new JTextField(projetoSelecionado.getDataInicio().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(Locale.getDefault())));
+        dataInicioField.setEditable(false);
+        JTextField dataFimField = new JTextField(projetoSelecionado.getDataTerminoPrevista().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(Locale.getDefault())));
+        String[] statusArr = {"em andamento", "concluído", "cancelado"};
+        JComboBox<String> statusBox = new JComboBox<>(statusArr);
+        statusBox.setSelectedItem(projetoSelecionado.getStatus());
+        JComboBox<Usuario> responsavelBox = new JComboBox<>(gerentes.toArray(new Usuario[0]));
+        responsavelBox.setSelectedItem(projetoSelecionado.getResponsavel());
+        JComboBox<Equipe> equipeBox = new JComboBox<>(equipesDisponiveis.toArray(new Equipe[0]));
+        equipeBox.insertItemAt(null, 0);
+        equipeBox.setSelectedItem(projetoSelecionado.getEquipe());
+
+        panel.add(new JLabel("Nome do projeto:"));
+        panel.add(nomeField);
+        panel.add(new JLabel("Descrição:"));
+        panel.add(descricaoField);
+        panel.add(new JLabel("Data de início:"));
+        panel.add(dataInicioField);
+        panel.add(new JLabel("Data de término prevista:"));
+        panel.add(dataFimField);
+        panel.add(new JLabel("Status:"));
+        panel.add(statusBox);
+        panel.add(new JLabel("Responsável:"));
+        panel.add(responsavelBox);
+        panel.add(new JLabel("Equipe (opcional):"));
+        panel.add(equipeBox);
+
+        int result = JOptionPane.showConfirmDialog(null, panel, "Editar Projeto", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (result == JOptionPane.OK_OPTION) {
+            try {
+                String dataFimStr = dataFimField.getText();
+                String novoStatus = (String) statusBox.getSelectedItem();
+                Usuario novoResponsavel = (Usuario) responsavelBox.getSelectedItem();
+                Equipe novaEquipe = (Equipe) equipeBox.getSelectedItem();
+                DateTimeFormatter formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(Locale.getDefault());
+                LocalDate novaDataFim = LocalDate.parse(dataFimStr, formatter);
+                projetoSelecionado.setResponsavel(novoResponsavel);
+                projetoSelecionado.setEquipe(novaEquipe);
+                projetoSelecionado.setDataTerminoPrevista(novaDataFim);
+                projetoSelecionado.setStatus(novoStatus);
+                JOptionPane.showMessageDialog(null, "Projeto editado com sucesso!");
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(null, "Erro ao editar projeto: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            }
+        }
     }
 }
