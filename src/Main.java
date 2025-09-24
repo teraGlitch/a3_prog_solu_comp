@@ -1,194 +1,254 @@
+import javax.swing.*;
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.Scanner;
 
 public class Main {
     private static ArrayList<Usuario> usuarios = new ArrayList<>();
     private static ArrayList<Projeto> projetos = new ArrayList<>();
     private static ArrayList<Equipe> equipes = new ArrayList<>();
-    private static Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
-        int opcao;
-        do {
-            System.out.println("\n===== MENU PRINCIPAL =====");
-            System.out.println("1. Cadastrar Usuário");
-            System.out.println("2. Listar Usuários");
-            System.out.println("3. Cadastrar Projeto");
-            System.out.println("4. Listar Projetos");
-            System.out.println("5. Cadastrar Equipe");
-            System.out.println("6. Listar Equipes");
-            System.out.println("0. Sair");
-            System.out.print("Escolha uma opção: ");
-            try {
-                opcao = Integer.parseInt(scanner.nextLine());
-            } catch (Exception e) {
-                System.out.println("Entrada inválida. Tente novamente.");
-                opcao = -1;
-            }
-            switch (opcao) {
-                case 1:
-                    cadastrarUsuario();
-                    break;
-                case 2:
-                    listarUsuarios();
-                    break;
-                case 3:
-                    cadastrarProjeto();
-                    break;
-                case 4:
-                    listarProjetos();
-                    break;
-                case 5:
-                    cadastrarEquipe();
-                    break;
-                case 6:
-                    listarEquipes();
-                    break;
-                case 0:
-                    System.out.println("Saindo...");
-                    break;
-                default:
-                    System.out.println("Opção inválida.");
-            }
-        } while (opcao != 0);
+        SwingUtilities.invokeLater(() -> criarJanelaPrincipal());
     }
 
-    private static void cadastrarUsuario() {
-        System.out.println("\n--- Cadastro de Usuário ---");
-        try {
-            System.out.print("Nome completo: ");
-            String nome = scanner.nextLine();
-            System.out.print("CPF: ");
-            String cpf = scanner.nextLine();
-            System.out.print("E-mail: ");
-            String email = scanner.nextLine();
-            System.out.print("Cargo: ");
-            String cargo = scanner.nextLine();
-            System.out.print("Login: ");
-            String login = scanner.nextLine();
-            System.out.print("Senha: ");
-            String senha = scanner.nextLine();
-            System.out.print("Perfil (1-Administrador, 2-Gerente, 3-Colaborador): ");
-            int perfil = Integer.parseInt(scanner.nextLine());
-            Usuario u;
-            switch (perfil) {
-                case 1:
-                    u = new Administrador(nome, cpf, email, cargo, login, senha);
-                    break;
-                case 2:
-                    u = new Gerente(nome, cpf, email, cargo, login, senha);
-                    break;
-                case 3:
-                    u = new Colaborador(nome, cpf, email, cargo, login, senha);
-                    break;
-                default:
-                    System.out.println("Perfil inválido.");
-                    return;
+    private static void criarJanelaPrincipal() {
+        JFrame frame = new JFrame("Sistema de Gerenciamento de Projetos");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(400, 350);
+        frame.setLocationRelativeTo(null);
+        frame.setLayout(new GridLayout(0, 1, 10, 10));
+
+        JButton btnUsuario = new JButton("Cadastrar Usuário");
+        JButton btnListarUsuario = new JButton("Listar Usuários");
+        JButton btnProjeto = new JButton("Cadastrar Projeto");
+        JButton btnListarProjeto = new JButton("Listar Projetos");
+        JButton btnEquipe = new JButton("Cadastrar Equipe");
+        JButton btnListarEquipe = new JButton("Listar Equipes");
+        JButton btnSair = new JButton("Sair");
+
+        btnUsuario.addActionListener(e -> cadastrarUsuarioSwing());
+        btnListarUsuario.addActionListener(e -> listarUsuariosSwing());
+        btnProjeto.addActionListener(e -> cadastrarProjetoSwing());
+        btnListarProjeto.addActionListener(e -> listarProjetosSwing());
+        btnEquipe.addActionListener(e -> cadastrarEquipeSwing());
+        btnListarEquipe.addActionListener(e -> listarEquipesSwing());
+        btnSair.addActionListener(e -> frame.dispose());
+
+        frame.add(btnUsuario);
+        frame.add(btnListarUsuario);
+        frame.add(btnProjeto);
+        frame.add(btnListarProjeto);
+        frame.add(btnEquipe);
+        frame.add(btnListarEquipe);
+        frame.add(btnSair);
+
+        frame.setVisible(true);
+    }
+
+    private static void cadastrarUsuarioSwing() {
+        JPanel panel = new JPanel(new GridLayout(0, 2, 5, 5));
+        JTextField nomeField = new JTextField();
+        JTextField cpfField = new JTextField();
+        JTextField emailField = new JTextField();
+        JTextField cargoField = new JTextField();
+        JTextField loginField = new JTextField();
+        JPasswordField senhaField = new JPasswordField();
+        String[] perfis = {"Administrador", "Gerente", "Colaborador"};
+        JComboBox<String> perfilBox = new JComboBox<>(perfis);
+
+        panel.add(new JLabel("Nome completo:"));
+        panel.add(nomeField);
+        panel.add(new JLabel("CPF:"));
+        panel.add(cpfField);
+        panel.add(new JLabel("E-mail:"));
+        panel.add(emailField);
+        panel.add(new JLabel("Cargo:"));
+        panel.add(cargoField);
+        panel.add(new JLabel("Login:"));
+        panel.add(loginField);
+        panel.add(new JLabel("Senha:"));
+        panel.add(senhaField);
+        panel.add(new JLabel("Perfil:"));
+        panel.add(perfilBox);
+
+        int result = JOptionPane.showConfirmDialog(null, panel, "Cadastro de Usuário", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (result == JOptionPane.OK_OPTION) {
+            try {
+                String nome = nomeField.getText();
+                String cpf = cpfField.getText();
+                String email = emailField.getText();
+                String cargo = cargoField.getText();
+                String login = loginField.getText();
+                String senha = new String(senhaField.getPassword());
+                int perfil = perfilBox.getSelectedIndex() + 1;
+                Usuario u;
+                switch (perfil) {
+                    case 1:
+                        u = new Administrador(nome, cpf, email, cargo, login, senha);
+                        break;
+                    case 2:
+                        u = new Gerente(nome, cpf, email, cargo, login, senha);
+                        break;
+                    case 3:
+                        u = new Colaborador(nome, cpf, email, cargo, login, senha);
+                        break;
+                    default:
+                        throw new Exception("Perfil inválido.");
+                }
+                usuarios.add(u);
+                JOptionPane.showMessageDialog(null, "Usuário cadastrado com sucesso!");
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(null, "Erro ao cadastrar usuário: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
             }
-            usuarios.add(u);
-            System.out.println("Usuário cadastrado com sucesso!");
-        } catch (Exception e) {
-            System.out.println("Erro ao cadastrar usuário: " + e.getMessage());
         }
     }
 
-    private static void listarUsuarios() {
-        System.out.println("\n--- Lista de Usuários ---");
+    private static void listarUsuariosSwing() {
+        StringBuilder sb = new StringBuilder();
         if (usuarios.isEmpty()) {
-            System.out.println("Nenhum usuário cadastrado.");
+            sb.append("Nenhum usuário cadastrado.\n");
         } else {
             for (Usuario u : usuarios) {
-                u.exibirInfo();
-                System.out.println("---");
+                sb.append(u.getNomeCompleto()).append(" - ").append(u.getPerfil()).append("\n");
+            }
+        }
+        JTextArea area = new JTextArea(sb.toString());
+        area.setEditable(false);
+        JScrollPane scroll = new JScrollPane(area);
+        scroll.setPreferredSize(new Dimension(350, 200));
+        JOptionPane.showMessageDialog(null, scroll, "Lista de Usuários", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private static void cadastrarProjetoSwing() {
+        if (usuarios.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Cadastre pelo menos um usuário antes de criar um projeto.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        // Filtra apenas gerentes
+        ArrayList<Usuario> gerentes = new ArrayList<>();
+        for (Usuario u : usuarios) {
+            if ("Gerente".equals(u.getPerfil())) {
+                gerentes.add(u);
+            }
+        }
+        if (gerentes.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Cadastre pelo menos um usuário com perfil Gerente para ser responsável pelo projeto.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        JPanel panel = new JPanel(new GridLayout(0, 2, 5, 5));
+        JTextField nomeField = new JTextField();
+        JTextField descricaoField = new JTextField();
+        JTextField dataInicioField = new JTextField();
+        JTextField dataFimField = new JTextField();
+        String[] statusArr = {"em andamento", "concluído", "cancelado"};
+        JComboBox<String> statusBox = new JComboBox<>(statusArr);
+        JComboBox<Usuario> responsavelBox = new JComboBox<>(gerentes.toArray(new Usuario[0]));
+
+        panel.add(new JLabel("Nome do projeto:"));
+        panel.add(nomeField);
+        panel.add(new JLabel("Descrição:"));
+        panel.add(descricaoField);
+        panel.add(new JLabel("Data de início (dd/MM/yyyy):"));
+        panel.add(dataInicioField);
+        panel.add(new JLabel("Data de término prevista (dd/MM/yyyy):"));
+        panel.add(dataFimField);
+        panel.add(new JLabel("Status:"));
+        panel.add(statusBox);
+        panel.add(new JLabel("Responsável:"));
+        panel.add(responsavelBox);
+
+        int result = JOptionPane.showConfirmDialog(null, panel, "Cadastro de Projeto", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (result == JOptionPane.OK_OPTION) {
+            try {
+                String nome = nomeField.getText();
+                String descricao = descricaoField.getText();
+                String dataInicioStr = dataInicioField.getText();
+                String dataFimStr = dataFimField.getText();
+                String status = (String) statusBox.getSelectedItem();
+                Usuario responsavel = (Usuario) responsavelBox.getSelectedItem();
+                Date dataInicio = new java.text.SimpleDateFormat("dd/MM/yyyy").parse(dataInicioStr);
+                Date dataFim = new java.text.SimpleDateFormat("dd/MM/yyyy").parse(dataFimStr);
+                Projeto p = new Projeto(nome, descricao, dataInicio, dataFim, status, responsavel);
+                projetos.add(p);
+                JOptionPane.showMessageDialog(null, "Projeto cadastrado com sucesso!");
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(null, "Erro ao cadastrar projeto: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
 
-    private static void cadastrarProjeto() {
-        System.out.println("\n--- Cadastro de Projeto ---");
-        try {
-            System.out.print("Nome do projeto: ");
-            String nome = scanner.nextLine();
-            System.out.print("Descrição: ");
-            String descricao = scanner.nextLine();
-            System.out.print("Data de início (dd/MM/yyyy): ");
-            String dataInicioStr = scanner.nextLine();
-            System.out.print("Data de término prevista (dd/MM/yyyy): ");
-            String dataFimStr = scanner.nextLine();
-            System.out.print("Status (em andamento, concluído, cancelado): ");
-            String status = scanner.nextLine();
-            if (usuarios.isEmpty()) {
-                System.out.println("Cadastre pelo menos um usuário antes de criar um projeto.");
-                return;
-            }
-            System.out.println("Escolha o responsável pelo projeto:");
-            for (int i = 0; i < usuarios.size(); i++) {
-                System.out.println(i + ": " + usuarios.get(i).getNomeCompleto() + " (" + usuarios.get(i).getPerfil() + ")");
-            }
-            int idx = Integer.parseInt(scanner.nextLine());
-            Usuario responsavel = usuarios.get(idx);
-            Date dataInicio = new java.text.SimpleDateFormat("dd/MM/yyyy").parse(dataInicioStr);
-            Date dataFim = new java.text.SimpleDateFormat("dd/MM/yyyy").parse(dataFimStr);
-            Projeto p = new Projeto(nome, descricao, dataInicio, dataFim, status, responsavel);
-            projetos.add(p);
-            System.out.println("Projeto cadastrado com sucesso!");
-        } catch (Exception e) {
-            System.out.println("Erro ao cadastrar projeto: " + e.getMessage());
-        }
-    }
-
-    private static void listarProjetos() {
-        System.out.println("\n--- Lista de Projetos ---");
+    private static void listarProjetosSwing() {
+        StringBuilder sb = new StringBuilder();
         if (projetos.isEmpty()) {
-            System.out.println("Nenhum projeto cadastrado.");
+            sb.append("Nenhum projeto cadastrado.\n");
         } else {
             for (Projeto p : projetos) {
-                p.exibirProjeto();
-                System.out.println("---");
+                sb.append(p.getNome()).append(" - ").append(p.getStatus()).append(" (Resp: ").append(p.getResponsavel().getNomeCompleto()).append(")\n");
             }
         }
+        JTextArea area = new JTextArea(sb.toString());
+        area.setEditable(false);
+        JScrollPane scroll = new JScrollPane(area);
+        scroll.setPreferredSize(new Dimension(350, 200));
+        JOptionPane.showMessageDialog(null, scroll, "Lista de Projetos", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    private static void cadastrarEquipe() {
-        System.out.println("\n--- Cadastro de Equipe ---");
-        try {
-            System.out.print("Nome da equipe: ");
-            String nome = scanner.nextLine();
-            System.out.print("Descrição: ");
-            String descricao = scanner.nextLine();
-            Equipe equipe = new Equipe(nome, descricao);
-            if (usuarios.isEmpty()) {
-                System.out.println("Cadastre pelo menos um usuário antes de criar uma equipe.");
-                return;
-            }
-            System.out.println("Adicione membros à equipe (digite os índices separados por vírgula):");
-            for (int i = 0; i < usuarios.size(); i++) {
-                System.out.println(i + ": " + usuarios.get(i).getNomeCompleto() + " (" + usuarios.get(i).getPerfil() + ")");
-            }
-            String[] indices = scanner.nextLine().split(",");
-            for (String idxStr : indices) {
-                int idx = Integer.parseInt(idxStr.trim());
-                if (idx >= 0 && idx < usuarios.size()) {
-                    equipe.adicionarMembro(usuarios.get(idx));
+    private static void cadastrarEquipeSwing() {
+        if (usuarios.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Cadastre pelo menos um usuário antes de criar uma equipe.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        JPanel panel = new JPanel(new GridLayout(0, 2, 5, 5));
+        JTextField nomeField = new JTextField();
+        JTextField descricaoField = new JTextField();
+        JList<Usuario> membrosList = new JList<>(usuarios.toArray(new Usuario[0]));
+        membrosList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        JScrollPane membrosScroll = new JScrollPane(membrosList);
+        membrosScroll.setPreferredSize(new Dimension(150, 80));
+
+        panel.add(new JLabel("Nome da equipe:"));
+        panel.add(nomeField);
+        panel.add(new JLabel("Descrição:"));
+        panel.add(descricaoField);
+        panel.add(new JLabel("Membros (Ctrl+Clique para múltiplos):"));
+        panel.add(membrosScroll);
+
+        int result = JOptionPane.showConfirmDialog(null, panel, "Cadastro de Equipe", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (result == JOptionPane.OK_OPTION) {
+            try {
+                String nome = nomeField.getText();
+                String descricao = descricaoField.getText();
+                Equipe equipe = new Equipe(nome, descricao);
+                for (Usuario u : membrosList.getSelectedValuesList()) {
+                    equipe.adicionarMembro(u);
                 }
+                equipes.add(equipe);
+                JOptionPane.showMessageDialog(null, "Equipe cadastrada com sucesso!");
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(null, "Erro ao cadastrar equipe: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
             }
-            equipes.add(equipe);
-            System.out.println("Equipe cadastrada com sucesso!");
-        } catch (Exception e) {
-            System.out.println("Erro ao cadastrar equipe: " + e.getMessage());
         }
     }
 
-    private static void listarEquipes() {
-        System.out.println("\n--- Lista de Equipes ---");
+    private static void listarEquipesSwing() {
+        StringBuilder sb = new StringBuilder();
         if (equipes.isEmpty()) {
-            System.out.println("Nenhuma equipe cadastrada.");
+            sb.append("Nenhuma equipe cadastrada.\n");
         } else {
             for (Equipe e : equipes) {
-                e.exibirEquipe();
-                System.out.println("---");
+                sb.append(e.getNome()).append(" - Membros: ");
+                for (Usuario u : e.getMembros()) {
+                    sb.append(u.getNomeCompleto()).append(", ");
+                }
+                if (!e.getMembros().isEmpty()) sb.setLength(sb.length() - 2);
+                sb.append("\n");
             }
         }
+        JTextArea area = new JTextArea(sb.toString());
+        area.setEditable(false);
+        JScrollPane scroll = new JScrollPane(area);
+        scroll.setPreferredSize(new Dimension(350, 200));
+        JOptionPane.showMessageDialog(null, scroll, "Lista de Equipes", JOptionPane.INFORMATION_MESSAGE);
     }
 }

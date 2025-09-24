@@ -81,5 +81,9 @@ public class Usuario {
         System.out.println("Cargo: " + cargo);
         System.out.println("Perfil: " + perfil);
     }
-}
 
+    @Override
+    public String toString() {
+        return login + "[" + perfil + "]";
+    }
+}
