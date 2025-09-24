@@ -1,7 +1,10 @@
 import javax.swing.*;
 import java.awt.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.ArrayList;
-import java.util.Date;
+import java.util.Locale;
 
 public class Main {
     private static ArrayList<Usuario> usuarios = new ArrayList<>();
@@ -145,18 +148,12 @@ public class Main {
         JComboBox<String> statusBox = new JComboBox<>(statusArr);
         JComboBox<Usuario> responsavelBox = new JComboBox<>(gerentes.toArray(new Usuario[0]));
 
-        panel.add(new JLabel("Nome do projeto:"));
-        panel.add(nomeField);
-        panel.add(new JLabel("Descrição:"));
-        panel.add(descricaoField);
-        panel.add(new JLabel("Data de início (dd/MM/yyyy):"));
-        panel.add(dataInicioField);
-        panel.add(new JLabel("Data de término prevista (dd/MM/yyyy):"));
-        panel.add(dataFimField);
-        panel.add(new JLabel("Status:"));
-        panel.add(statusBox);
-        panel.add(new JLabel("Responsável:"));
-        panel.add(responsavelBox);
+        panel.add(new JLabel("Nome do projeto:")); panel.add(nomeField);
+        panel.add(new JLabel("Descrição:")); panel.add(descricaoField);
+        panel.add(new JLabel("Data de início (formato local):")); panel.add(dataInicioField);
+        panel.add(new JLabel("Data de término prevista (formato local):")); panel.add(dataFimField);
+        panel.add(new JLabel("Status:")); panel.add(statusBox);
+        panel.add(new JLabel("Responsável:")); panel.add(responsavelBox);
 
         int result = JOptionPane.showConfirmDialog(null, panel, "Cadastro de Projeto", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (result == JOptionPane.OK_OPTION) {
@@ -167,8 +164,9 @@ public class Main {
                 String dataFimStr = dataFimField.getText();
                 String status = (String) statusBox.getSelectedItem();
                 Usuario responsavel = (Usuario) responsavelBox.getSelectedItem();
-                Date dataInicio = new java.text.SimpleDateFormat("dd/MM/yyyy").parse(dataInicioStr);
-                Date dataFim = new java.text.SimpleDateFormat("dd/MM/yyyy").parse(dataFimStr);
+                DateTimeFormatter formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(Locale.getDefault());
+                LocalDate dataInicio = LocalDate.parse(dataInicioStr, formatter);
+                LocalDate dataFim = LocalDate.parse(dataFimStr, formatter);
                 Projeto p = new Projeto(nome, descricao, dataInicio, dataFim, status, responsavel);
                 projetos.add(p);
                 JOptionPane.showMessageDialog(null, "Projeto cadastrado com sucesso!");
@@ -179,12 +177,16 @@ public class Main {
     }
 
     private static void listarProjetosSwing() {
+        DateTimeFormatter formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(Locale.getDefault());
         StringBuilder sb = new StringBuilder();
         if (projetos.isEmpty()) {
             sb.append("Nenhum projeto cadastrado.\n");
         } else {
             for (Projeto p : projetos) {
-                sb.append(p.getNome()).append(" - ").append(p.getStatus()).append(" (Resp: ").append(p.getResponsavel().getNomeCompleto()).append(")\n");
+                sb.append(p.getNome()).append(" - ").append(p.getStatus())
+                  .append(" (Início: ").append(p.getDataInicio().format(formatter))
+                  .append(", Fim: ").append(p.getDataTerminoPrevista().format(formatter))
+                  .append(", Resp: ").append(p.getResponsavel().getNomeCompleto()).append(")\n");
             }
         }
         JTextArea area = new JTextArea(sb.toString());

@@ -1,14 +1,14 @@
-import java.util.Date;
+import java.time.LocalDate;
 
 public class Projeto {
     private String nome;
     private String descricao;
-    private Date dataInicio;
-    private Date dataTerminoPrevista;
+    private LocalDate dataInicio;
+    private LocalDate dataTerminoPrevista;
     private String status; // em andamento, concluído, cancelado
     private Usuario responsavel;
 
-    public Projeto(String nome, String descricao, Date dataInicio, Date dataTerminoPrevista, String status, Usuario responsavel) {
+    public Projeto(String nome, String descricao, LocalDate dataInicio, LocalDate dataTerminoPrevista, String status, Usuario responsavel) {
         this.nome = nome;
         this.descricao = descricao;
         this.dataInicio = dataInicio;
@@ -33,19 +33,19 @@ public class Projeto {
         this.descricao = descricao;
     }
 
-    public Date getDataInicio() {
+    public LocalDate getDataInicio() {
         return dataInicio;
     }
 
-    public void setDataInicio(Date dataInicio) {
+    public void setDataInicio(LocalDate dataInicio) {
         this.dataInicio = dataInicio;
     }
 
-    public Date getDataTerminoPrevista() {
+    public LocalDate getDataTerminoPrevista() {
         return dataTerminoPrevista;
     }
 
-    public void setDataTerminoPrevista(Date dataTerminoPrevista) {
+    public void setDataTerminoPrevista(LocalDate dataTerminoPrevista) {
         this.dataTerminoPrevista = dataTerminoPrevista;
     }
 
