@@ -15,6 +15,10 @@ O sistema permite:
 
 ## Como Executar
 
+Abra o projeto em sua IDE e execute o método `main` da classe `Main`.
+
+Alternativamente, você pode compilar e executar via linha de comando:
+
 1. Certifique-se de ter o Java instalado (JDK 8 ou superior).
 2. Compile todos os arquivos Java na pasta `src`:
 
@@ -35,4 +39,3 @@ O sistema permite:
 **Observação:**
 - Todos os dados são armazenados em memória (ArrayList) durante a execução.
 - O código está comentado e organizado para facilitar o entendimento dos conceitos de POO.
-
