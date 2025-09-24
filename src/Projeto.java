@@ -7,14 +7,16 @@ public class Projeto {
     private LocalDate dataTerminoPrevista;
     private String status; // em andamento, concluído, cancelado
     private Usuario responsavel;
+    private Equipe equipe; // Equipe alocada (pode ser null)
 
-    public Projeto(String nome, String descricao, LocalDate dataInicio, LocalDate dataTerminoPrevista, String status, Usuario responsavel) {
+    public Projeto(String nome, String descricao, LocalDate dataInicio, LocalDate dataTerminoPrevista, String status, Usuario responsavel, Equipe equipe) {
         this.nome = nome;
         this.descricao = descricao;
         this.dataInicio = dataInicio;
         this.dataTerminoPrevista = dataTerminoPrevista;
         this.status = status;
         this.responsavel = responsavel;
+        this.equipe = equipe;
     }
 
     public String getNome() {
@@ -65,6 +67,14 @@ public class Projeto {
         this.responsavel = responsavel;
     }
 
+    public Equipe getEquipe() {
+        return equipe;
+    }
+
+    public void setEquipe(Equipe equipe) {
+        this.equipe = equipe;
+    }
+
     public void exibirProjeto() {
         System.out.println("Projeto: " + nome);
         System.out.println("Descrição: " + descricao);
@@ -72,5 +82,6 @@ public class Projeto {
         System.out.println("Data de término prevista: " + dataTerminoPrevista);
         System.out.println("Status: " + status);
         System.out.println("Responsável: " + responsavel.getNomeCompleto());
+        System.out.println("Equipe: " + (equipe != null ? equipe.getNome() : "Nenhuma"));
     }
 }

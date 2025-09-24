@@ -44,4 +44,9 @@ public class Equipe {
             System.out.println("---");
         }
     }
+
+    @Override
+    public String toString() {
+        return nome + "[" + membros.size() + " membros]";
+    }
 }

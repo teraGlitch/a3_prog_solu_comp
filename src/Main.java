@@ -139,6 +139,20 @@ public class Main {
             JOptionPane.showMessageDialog(null, "Cadastre pelo menos um usuário com perfil Gerente para ser responsável pelo projeto.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
+        // Filtra equipes não alocadas
+        ArrayList<Equipe> equipesDisponiveis = new ArrayList<>();
+        for (Equipe eq : equipes) {
+            boolean alocada = false;
+            for (Projeto p : projetos) {
+                if (p.getEquipe() != null && p.getEquipe().equals(eq)) {
+                    alocada = true;
+                    break;
+                }
+            }
+            if (!alocada) {
+                equipesDisponiveis.add(eq);
+            }
+        }
         JPanel panel = new JPanel(new GridLayout(0, 2, 5, 5));
         JTextField nomeField = new JTextField();
         JTextField descricaoField = new JTextField();
@@ -147,6 +161,9 @@ public class Main {
         String[] statusArr = {"em andamento", "concluído", "cancelado"};
         JComboBox<String> statusBox = new JComboBox<>(statusArr);
         JComboBox<Usuario> responsavelBox = new JComboBox<>(gerentes.toArray(new Usuario[0]));
+        JComboBox<Equipe> equipeBox = new JComboBox<>(equipesDisponiveis.toArray(new Equipe[0]));
+        equipeBox.insertItemAt(null, 0); // Permite seleção de nenhuma equipe
+        equipeBox.setSelectedIndex(0);
 
         panel.add(new JLabel("Nome do projeto:")); panel.add(nomeField);
         panel.add(new JLabel("Descrição:")); panel.add(descricaoField);
@@ -154,6 +171,7 @@ public class Main {
         panel.add(new JLabel("Data de término prevista (formato local):")); panel.add(dataFimField);
         panel.add(new JLabel("Status:")); panel.add(statusBox);
         panel.add(new JLabel("Responsável:")); panel.add(responsavelBox);
+        panel.add(new JLabel("Equipe (opcional):")); panel.add(equipeBox);
 
         int result = JOptionPane.showConfirmDialog(null, panel, "Cadastro de Projeto", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (result == JOptionPane.OK_OPTION) {
@@ -164,10 +182,11 @@ public class Main {
                 String dataFimStr = dataFimField.getText();
                 String status = (String) statusBox.getSelectedItem();
                 Usuario responsavel = (Usuario) responsavelBox.getSelectedItem();
+                Equipe equipe = (Equipe) equipeBox.getSelectedItem();
                 DateTimeFormatter formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(Locale.getDefault());
                 LocalDate dataInicio = LocalDate.parse(dataInicioStr, formatter);
                 LocalDate dataFim = LocalDate.parse(dataFimStr, formatter);
-                Projeto p = new Projeto(nome, descricao, dataInicio, dataFim, status, responsavel);
+                Projeto p = new Projeto(nome, descricao, dataInicio, dataFim, status, responsavel, equipe);
                 projetos.add(p);
                 JOptionPane.showMessageDialog(null, "Projeto cadastrado com sucesso!");
             } catch (Exception e) {
@@ -186,7 +205,13 @@ public class Main {
                 sb.append(p.getNome()).append(" - ").append(p.getStatus())
                   .append(" (Início: ").append(p.getDataInicio().format(formatter))
                   .append(", Fim: ").append(p.getDataTerminoPrevista().format(formatter))
-                  .append(", Resp: ").append(p.getResponsavel().getNomeCompleto()).append(")\n");
+                  .append(", Resp: ").append(p.getResponsavel().getNomeCompleto());
+                if (p.getEquipe() != null) {
+                    sb.append(", Equipe: ").append(p.getEquipe().getNome());
+                } else {
+                    sb.append(", Equipe: Nenhuma");
+                }
+                sb.append(")\n");
             }
         }
         JTextArea area = new JTextArea(sb.toString());
